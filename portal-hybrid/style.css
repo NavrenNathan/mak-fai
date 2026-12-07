@@ -1512,6 +1512,8 @@ section{padding:var(--sec) 0;scroll-margin-top:104px}
 .form-status{margin:18px 0 0;padding:12px 16px;font-size:14px;line-height:1.55;
   color:var(--ink-l);background:rgba(30,90,68,.07);border-left:2px solid var(--jade)}
 .form-status a{color:var(--jade);text-decoration:underline;text-underline-offset:2px}
+/* send failed: same box, daylight red instead of jade */
+.form-status.is-err{background:rgba(200,16,46,.06);border-left-color:var(--red-l)}
 /* inline field errors -- existing daylight red token; .field raises it
    over .band-light p */
 .field .field-err,.give-card .field-err{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--red-l)}
