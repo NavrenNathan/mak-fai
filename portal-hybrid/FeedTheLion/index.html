@@ -55,7 +55,7 @@ header .logo{width:58px;height:49px;object-fit:contain}
 <img class="logo" src="logo.webp" alt="Mak Fai logo" id="logo">
 <div class="brand"><b>MAK FAI</b><img src="makfai-zh.webp" alt="麥顯輝龍獅團"></div>
 <div class="tot">
-<div class="num"><b id="total">$0</b><span>total raised</span></div>
+<div class="num"><b id="total">$0</b><span>total raised today</span></div>
 <div class="fan" aria-hidden="true">
 <img src="env-28.webp" alt="" style="left:0;top:8px;transform:rotate(-16deg)">
 <img src="env-18.webp" alt="" style="left:11px;top:4px;transform:rotate(-2deg)">
@@ -192,7 +192,7 @@ header .logo{width:58px;height:49px;object-fit:contain}
 .hint button:active{background:rgba(255,255,255,.12)}
 footer{margin-top:14px;padding:12px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,244,226,.12);text-align:center;display:flex;flex-direction:column;gap:3px}
 footer b{font-size:13px;font-weight:600}
-footer span{font-size:9.7px;color:var(--muted);white-space:nowrap}
+footer span{font-size:min(9.7px,calc((100vw - 30px) / 37.5));color:var(--muted);white-space:nowrap} /* one line, shrinks a touch on narrow phones instead of clipping */
 </style>
 <div class="swipe">
 <div class="chev" aria-hidden="true">
@@ -215,6 +215,12 @@ footer span{font-size:9.7px;color:var(--muted);white-space:nowrap}
 .why{font-size:13px;font-weight:600;color:#fff4e2;text-decoration:underline;text-underline-offset:3px;padding:6px 0 6px 10px}
 .whytip{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:#2a0508;background:#fff4e2;border-radius:10px;padding:8px 10px}
 .whytip[hidden]{display:none}
+/* The member note floats just above the tray so choosing $188 never moves the tray or resizes the lion. */
+.membertip{position:absolute;left:14px;right:14px;bottom:calc(100% + 6px);margin:0;border-left:3px solid var(--gold);box-shadow:0 8px 22px rgba(0,0,0,.35);pointer-events:none;animation:mtIn .25s cubic-bezier(.3,1.3,.6,1)}
+@keyframes mtIn{from{opacity:0;transform:translateY(6px)}}
+.membertip b{color:#7a4f06}
+.env{position:relative}
+.mbadge{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-style:normal;font-size:7.5px;line-height:1;font-weight:800;letter-spacing:.08em;padding:2.5px 4px 2px;border-radius:4px;background:var(--gold);color:#2a0508;box-shadow:0 1px 4px rgba(0,0,0,.4);white-space:nowrap;pointer-events:none}
 .envs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;align-items:end;margin-top:6px;padding:12px 6px 8px;border-radius:16px;background:rgba(14,10,14,.42);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1)}
 .env{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;touch-action:manipulation;-webkit-user-drag:none;user-select:none;transition:transform .22s cubic-bezier(.3,1.4,.6,1)}
 .env img{-webkit-user-drag:none;pointer-events:none;width:100%;max-width:44px;aspect-ratio:240/460;height:auto;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4));pointer-events:none}
@@ -247,6 +253,7 @@ footer span{font-size:9.7px;color:var(--muted);white-space:nowrap}
 <div class="pick">
 <div class="pickhead"><b>DRAG TO FEED</b><button class="why" id="whyBtn" type="button" aria-expanded="false" aria-controls="whyTip">Why 8?</button></div>
 <p class="whytip" id="whyTip" hidden>In Cantonese, 8 (八, baat) sounds like 發 (faat), "to prosper." That's why every lai si ends in 8: it wishes you good luck.</p>
+<p class="whytip membertip" id="memberTip" aria-live="polite" hidden><b>★ Sponsorship member.</b> $188 includes a vote in our annual elections, the member newsletter and other perks.</p>
 <div class="envs" role="group" aria-label="Lai si amounts" id="envs"></div>
 <button id="feedBtn" type="button">Feed the lion $18</button>
 </div>
@@ -265,6 +272,7 @@ footer span{font-size:9.7px;color:var(--muted);white-space:nowrap}
 .big{font-family:Georgia,"Times New Roman",serif;font-weight:900;font-size:44px;line-height:1;color:#1c1c1e}
 .kicker{font-size:13px;color:#6e6e73}
 .sheet label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;color:#6e6e73}
+.amthint{font-size:12px;font-weight:500;color:#6e6e73}.amthint.on{color:#7a4f06;font-weight:700}
 .sheet input{width:100%;font-size:16px;padding:13px 14px;border-radius:12px;border:1px solid #e8e8ed;background:#f5f5f7;color:#1c1c1e}
 .sheet input::placeholder{color:#8e8e93}
 .pays{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -291,9 +299,9 @@ footer span{font-size:9.7px;color:var(--muted);white-space:nowrap}
 <div class="sheet" id="giftSheet" hidden><form id="giftForm" novalidate>
 <button class="grab" type="button" id="giftCancel" aria-label="Close"></button>
 <div class="hero"><img id="sheetEnv" src="env-188.webp" alt=""><div class="big" id="bigAmt">$188</div><div class="kicker" id="kicker">Gold lai si for Mak Fai</div></div>
-<label id="amtWrap">Your amount (USD)<input id="amtIn" type="number" min="1" step="1" inputmode="numeric" placeholder="50"></label>
+<label id="amtWrap">Your amount (USD)<input id="amtIn" type="number" min="1" step="1" inputmode="numeric" placeholder="50"><small class="amthint" id="amtHint" aria-live="polite"></small></label>
 <label>Your name (optional)<input id="nameIn" maxlength="20" autocomplete="given-name" placeholder="Shows on today's board"></label>
-<label>Email for tax receipt (optional)<input id="emailIn" type="email" maxlength="80" autocomplete="email" inputmode="email" placeholder="you@email.com"></label>
+<label><span id="emailLbl">Email for tax receipt (optional)</span><input id="emailIn" type="email" maxlength="80" autocomplete="email" inputmode="email" placeholder="you@email.com"></label>
 <div id="wallet" hidden></div>
 <a class="pay apple" id="payApple" target="_blank" rel="noopener" href="#"><svg width="16" height="19" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.3 10.1c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.9-3-.8C3.8 4.9 2.4 5.8 1.6 7.2c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.5-.9-2.5-3.7zM11.1 3.3c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg><span>Pay</span></a>
 <div class="pays"><a class="pay google" id="payGoogle" target="_blank" rel="noopener" href="#"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.6c-.5-1.4-.7-3-.7-4.6s.3-3.2.7-4.6l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.9l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Pay</span></a><a class="pay card" id="payCard" target="_blank" rel="noopener" href="#"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="2"/><path d="M1 6h22M5 12h5"/></svg><span>Card</span></a></div>
@@ -425,10 +433,21 @@ ${fur({cx:300,cy:330,rx:206,ry:40,n:1300,len:26,base:'#e4e2dc'})}
 
 /* ---------- state ---------- */
 const AMTS=[8,18,28,88,188,'other'];
+const MEMBER_AMT=188; /* a $188 lai si includes a sponsorship membership, and so does any custom amount of $188 or more */
+const isMember=v=>Number(v)>=MEMBER_AMT;
+/* Which envelope art a gift uses. Fixed amounts show their number; a custom ("Other") amount
+   uses a plain envelope with no number: plain gold (env-gold) at $188 or more, plain red below. */
+const envKey=(v)=>AMTS[idx]==='other'?(isMember(v)?'gold':'other'):String(AMTS[idx]);
 let idx=1,chosen=false,heldEl=null,dragging=false;
 let S={total:0,count:0,donors:[],name:'',email:'',links:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('makfaiFeedGame1'))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem('makfaiFeedGame1',JSON.stringify(S))}catch(e){}};
+/* Today = the Pacific calendar day. The total, the lai si count and the board all
+   go back to zero at 12:00 a.m. Pacific. Live mode gets this from /api/feed-the-lion/gifts
+   (it only counts gifts since Pacific midnight); this keeps the phone's own copy in step. */
+const pacificDay=(ms=Date.now())=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(ms);
+function rollDay(){const d=pacificDay();if(S.day===d)return false;S.day=d;S.total=0;S.count=0;S.donors=[];save();return true}
+rollDay();
 const money=n=>'$'+Number(n).toLocaleString();
 const envSrc=a=>'env-'+a+'.webp';
 const tierImg=a=>a>=188?'188':a>=88?'88':a>=28?'28':a>=18?'18':'8';
@@ -449,11 +468,15 @@ function pick(){const a=AMTS[idx],p=AMTS[(idx+AMTS.length-1)%AMTS.length],n=AMTS
 $('cardImg').src=envSrc(a);$('prev').querySelector('img').src=envSrc(p);$('next').querySelector('img').src=envSrc(n);
 $('cta').textContent=a==='other'?'Swipe up to feed any amount':'Swipe up to feed '+money(a);
 document.querySelectorAll('.env').forEach((b,i)=>b.setAttribute('aria-pressed',chosen&&i===idx?'true':'false'));
-const fb=$('feedBtn');if(fb){fb.disabled=!chosen;fb.textContent=!chosen?'Pick a lai si':a==='other'?'Feed the lion any amount':'Feed the lion '+money(a)}
+const fb=$('feedBtn');if(fb){fb.disabled=!chosen;fb.textContent=!chosen?'Pick a lai si':a==='other'?'Feed the lion any amount':a===MEMBER_AMT?'Feed the lion '+money(a)+' · Become a member':'Feed the lion '+money(a)}
+memberNote()
 if(typeof placeArrows==='function')placeArrows()}
+/* Member note: shows while $188 is picked, unless the Why 8? note is open (one note at a time;
+   nothing is ever closed for the donor, because closing the in-flow Why 8? note would shift the tray under their finger). */
+function memberNote(){const mt=$('memberTip');if(mt)mt.hidden=!(chosen&&AMTS[idx]===MEMBER_AMT&&$('whyTip').hidden)}
 function step(d){idx=(idx+d+AMTS.length)%AMTS.length;pick();
 $('card').animate([{transform:`translateX(${d*40}px) scale(.85)`,opacity:.3},{transform:'none',opacity:1}],{duration:250,easing:'cubic-bezier(.3,1.4,.6,1)'})}
-$('envs').innerHTML=AMTS.map((a,i)=>`<button class="env" type="button" data-i="${i}" aria-pressed="false" aria-label="${a==='other'?'Other amount':money(a)+' lai si'}"><img alt="" src="${envSrc(a)}"><span>${a==='other'?'OTHER':money(a)}</span></button>`).join('');
+$('envs').innerHTML=AMTS.map((a,i)=>`<button class="env" type="button" data-i="${i}" aria-pressed="false" aria-label="${a==='other'?'Other amount':money(a)+' lai si'+(a===MEMBER_AMT?', includes sponsorship membership':'')}"><img alt="" src="${envSrc(a)}">${a===MEMBER_AMT?'<em class="mbadge" aria-hidden="true">MEMBER</em>':''}<span>${a==='other'?'OTHER':money(a)}</span></button>`).join('');
 ui();pick();
 (function qrInit(){const box=$('qr');if(!box||!window.qrcode)return;
  const m=document.querySelector('meta[name="feed-url"]'),url=(m&&m.content)||location.href.split(/[?#]/)[0];
@@ -545,7 +568,7 @@ function choose(i){const was=chosen&&idx===i;idx=i;chosen=true;pick();
  if(!was){const fb=$('feedBtn');fb.animate([{transform:'scale(.94)'},{transform:'scale(1.05)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.3,1.4,.6,1)'});nomSoon(150)}}
 function placeArrows(){const ar=$('arrows');const b=chosen&&document.querySelector(`.env[data-i="${idx}"] img`);
  const show=!!b&&!busy&&!dragging&&!heldEl&&$('giftSheet').hidden&&$('thanks').hidden;ar.hidden=!show;if(!show)return;
- const r=b.getBoundingClientRect(),m=mouthPt(),x=r.left+r.width/2,y=r.top-16,ang=Math.atan2(m.x-x,y-m.y);
+ const r=b.getBoundingClientRect(),m=mouthPt(),x=r.left+r.width/2,mt=$('memberTip'),y=mt&&!mt.hidden?Math.min(r.top-16,mt.getBoundingClientRect().top-4):r.top-16,ang=Math.atan2(m.x-x,y-m.y);
  ar.style.transform=`translate(${x-20}px,${y-96}px) rotate(${ang}rad)`}
 addEventListener('resize',()=>placeArrows());setInterval(()=>{if(chosen)placeArrows()},500);
 let nomT=null;function nomSoon(d){clearTimeout(nomT);nomT=setTimeout(nomLoop,d)}
@@ -574,17 +597,21 @@ function dropHeld(){if(window.L3&&L3.setMouth)L3.setMouth(0);if(!heldEl)return;c
  const r=b.querySelector('img').getBoundingClientRect(),w=g.offsetWidth,h=g.offsetHeight;
  g.getAnimations().forEach(a=>a.cancel());
  g.animate([{transform:g.style.transform},{transform:`translate(${r.left+r.width/2-w/2}px,${r.top+r.height/2-h/2}px) scale(${r.width/w})`}],{duration:320,easing:'cubic-bezier(.3,1.2,.5,1)'}).finished.catch(()=>{}).then(()=>{g.remove();b.classList.remove('lifted');placeArrows()})}
-$('whyBtn').addEventListener('click',()=>{const t=$('whyTip'),o=t.hidden;t.hidden=!o;$('whyBtn').setAttribute('aria-expanded',String(o))});
+$('whyBtn').addEventListener('click',()=>{const t=$('whyTip'),o=t.hidden;t.hidden=!o;$('whyBtn').setAttribute('aria-expanded',String(o));memberNote();placeArrows()});
 function curAmt(){const a=AMTS[idx];return a==='other'?Math.round(+$('amtIn').value):a}
 function linkFor(){const a=AMTS[idx];return (S.links||{})[a]||''}
 function openGift(a){
-$('kicker').textContent=a==='other'?'Lai si for Mak Fai':(a>=188?'Gold':'Red')+' lai si for Mak Fai';$('sheetEnv').src=envSrc(a);
 $('bigAmt').textContent=a==='other'?'$—':money(a);
-$('amtWrap').style.display=a==='other'?'':'none';$('amtIn').value='';
+$('amtWrap').style.display=a==='other'?'':'none';$('amtIn').value='';sheetTier();
 $('nameIn').value=S.name||'';$('emailIn').value=S.email||'';
 sheetMsg(LIVE||/^https:\/\//i.test(linkFor())?'':DEMO_MSG);
 $('giftSheet').hidden=false;if(els)els.update({amount:cents()});if(a==='other')setTimeout(()=>$('amtIn').focus({preventScroll:true}),80)}
-$('amtIn').addEventListener('input',()=>{const v=curAmt();$('bigAmt').textContent=v>0?money(v):'$—';if(els)els.update({amount:cents()})});
+$('amtIn').addEventListener('input',()=>{const v=curAmt();$('bigAmt').textContent=v>0?money(v):'$—';sheetTier();if(els)els.update({amount:cents()})});
+function sheetTier(){const v=curAmt(),m=isMember(v),other=AMTS[idx]==='other';
+$('kicker').textContent=m?'Gold lai si · Sponsorship member':other?'Lai si for Mak Fai':'Red lai si for Mak Fai';
+const src=envSrc(envKey(v));if(!$('sheetEnv').src.endsWith(src))$('sheetEnv').src=src;
+$('emailLbl').textContent=m?'Email for tax receipt & member news (optional)':'Email for tax receipt (optional)';
+const h=$('amtHint');if(h){h.textContent=m?'★ Includes a sponsorship membership.':'Give $188 or more to become a sponsorship member.';h.classList.toggle('on',m)}}
 function cents(){const v=curAmt();return v>0?Math.round(v*100):100}
 function closeGift(){$('giftSheet').hidden=true}
 function restoreCard(){dropHeld();setTimeout(placeArrows,350);aiming=false;if(window.L3)window.L3.lookToward(0,0);el('pupL').style.transform=el('pupR').style.transform='';el('jaw').style.transform='';cardRest()}
@@ -614,8 +641,8 @@ async function gulp(){L3.play('chomp');await sleep(520);L3.play('nibble');await 
 async function feed(a,name){busy=true;aiming=false;
 const r=pendingRect||card.getBoundingClientRect();pendingRect=null;placeArrows();
 const held0=heldEl;heldEl=null;if(held0){held0._slot.classList.remove('lifted');held0.style.opacity='1'}
-const fly=held0||document.createElement('img');if(!held0){fly.className='fly';fly.alt='';fly.src=AMTS[idx]==='other'?envSrc('other'):envSrc(AMTS[idx]);document.body.appendChild(fly)}
-card.style.transition='';card.style.transform='';card.style.opacity='0';const envName=AMTS[idx]==='other'?'other':String(AMTS[idx]);
+const fly=held0||document.createElement('img');if(!held0){fly.className='fly';fly.alt='';document.body.appendChild(fly)}fly.src=envSrc(envKey(a));
+card.style.transition='';card.style.transform='';card.style.opacity='0';const envName=envKey(a);
 el('jaw').style.transform='';jawTo(44,260);look(0,10,250);
 const m=mouthPt(),x0=r.left,y0=r.top,x1=(window.L3&&L3.envelopeStart?L3.envelopeStart().x:m.x)-37,y1=window.L3&&L3.envelopeStart?L3.envelopeStart().y-71:m.y-71,kf=[];
 const sc=window.L3?.27:Math.max(.2,(140*($('lionSvg').getBoundingClientRect().height/760))/142);if(window.L3)window.L3.lookToward(0,0);
@@ -628,7 +655,7 @@ await jawTo(18,140);await jawTo(30,140);await jawTo(14,140);await jawTo(28,140);
 await held.animate([{opacity:1,transform:'rotate(90deg) scale(1)'},{opacity:0,transform:'rotate(90deg) scale(.2) translateX(30px)'}],{duration:320,easing:'ease-in'}).finished.catch(()=>{});held.remove();
 await jawTo(0,160);look(0,0,200);}
 card.animate([{transform:'translateY(40px) scale(.7)',opacity:0},{transform:'none',opacity:1}],{duration:350,easing:'cubic-bezier(.3,1.4,.6,1)'});card.style.opacity='';el('pupL').style.transform=el('pupR').style.transform='';
-if(LIVE){hideId=null;await poll(true)}else{S.total+=a;S.count++;S.donors.push({n:name||'',a,img:tierImg(a),t:Date.now()});if(S.donors.length>50)S.donors.shift();save();ui(true)}
+if(LIVE){hideId=null;await poll(true)}else{S.total+=a;S.count++;S.donors.push({n:name||'',a,img:envName,t:Date.now()});if(S.donors.length>50)S.donors.shift();save();ui(true)}
 if(a>=88)burst('coin',a>=188?40:24);
 const [title,sub,fn]=moveFor(a);
 const mn=$('moveName');mn.innerHTML='';const b=document.createElement('b');b.textContent=title;const s=document.createElement('small');s.textContent=`${name||'Anonymous'} · ${money(a)} · ${sub}`;mn.append(b,s);
@@ -638,7 +665,7 @@ showThanks(a,name,envName);busy=false}
 
 function showThanks(a,name,env){const th=$('thanks');$('tyEnv').src=envSrc(env);$('tyEnv').alt=`${money(a)} lai si`;$('tyAmt').textContent=money(a);
 $('tyK').textContent=name?`THANK YOU, ${name.toUpperCase()}`:'THANK YOU';
-$('tyMsg').textContent=`Your ${a>=188?'gold':'red'} lai si funds our school and keeps the lion dance traditions alive.`;
+$('tyMsg').textContent=a>=MEMBER_AMT?'Your gold lai si funds our school and makes you a Mak Fai sponsorship member. Welcome!':`Your ${a>=188?'gold':'red'} lai si funds our school and keeps the lion dance traditions alive.`;
 const c=$('tyConf');c.innerHTML='';const cols=['#f2c14e','#fff4e2','#ff6b6b'];for(let i=0;i<28;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%3];e.style.animationDuration=(2.2+Math.random()*2.2)+'s';e.style.animationDelay=(Math.random()*.8)+'s';c.append(e)}
 th.hidden=false}
 $('tyAgain').addEventListener('click',()=>{$('thanks').hidden=true});
@@ -649,9 +676,11 @@ t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,7000)}
 /* ---------- live mode: Stripe Checkout + shared total/feed (needs the /api backend) ---------- */
 const API='/api/feed-the-lion',DEMO_MSG=$('demoNote').textContent;let LIVE=false,primed=false,hideId=null;
 const seen=new Set(),mine=new Set(),cheers=[];
+function dayCheck(){if(rollDay()){ui();if(LIVE)poll(true)}}
+setInterval(dayCheck,15000);addEventListener('focus',dayCheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dayCheck()});
 function sheetMsg(t){const d=$('demoNote');d.textContent=t;d.hidden=!t}
 function note(t){const el2=$('toast');el2.innerHTML='';const p=document.createElement('p');p.textContent=t;el2.append(p);el2.hidden=false;clearTimeout(tT);tT=setTimeout(()=>el2.hidden=true,6000)}
-const imgOf=g=>g.tier&&g.tier!=='other'?g.tier:tierImg(g.a);
+const imgOf=g=>g.tier&&g.tier!=='other'?g.tier:isMember(g.a)?'gold':'other';
 async function poll(force){
  let j;try{const r=await fetch(API+'/gifts',{cache:'no-store'});if(!r.ok||!/json/.test(r.headers.get('content-type')||''))return false;j=await r.json()}catch(e){return false}
  if(!j||j.app!=='feed-the-lion')return false;
@@ -701,7 +730,7 @@ async function setupWallet(){try{
   paymentMethods:{applePay:'auto',googlePay:'auto',link:'never',paypal:'never',amazonPay:'never',klarna:'never'},layout:{maxColumns:1,overflow:'never'}});
  ece.on('ready',({availablePaymentMethods:m})=>{const on=!!(m&&(m.applePay||m.googlePay));$('wallet').hidden=!on;$('giftSheet').classList.toggle('has-wallet',on)});
  ece.on('click',ev=>{const v=curAmt();if(!(v>0)){$('amtIn').focus();return}const a=AMTS[idx];
-  ev.resolve({lineItems:[{name:(a!=='other'&&a>=188?'Gold':'Red')+' lai si for Mak Fai',amount:Math.round(v*100)}]})});
+  ev.resolve({lineItems:[{name:(isMember(v)?'Gold':'Red')+' lai si for Mak Fai',amount:Math.round(v*100)}]})});
  ece.on('confirm',async ev=>{
   const v=curAmt(),bad=m=>{try{ev.paymentFailed({reason:'fail'})}catch(e){}sheetMsg(m||'Payment didn\u2019t go through. Please try again.')};
   S.name=$('nameIn').value.trim();S.email=$('emailIn').value.trim();save();sheetMsg('');
@@ -738,7 +767,7 @@ try{const {default:b64}=await import('./lion-model.js');const bin=Uint8Array.fro
  golden:{exposure:.92,key:0xff9a4d,keyI:3.9,rim:0x7fb0ff,rimI:2.8,hemiSky:0xffd9b0,hemiGround:0x5a4a3a,hemi:.6,outline:.0025},
  night:{exposure:.9,env:.35,hemiSky:0x3a4a7a,hemiGround:0x1a1420,hemi:.5,key:0xfff1d6,keyI:3.6,rim:0xff3b3b,rimI:4.5,fill:.7,fillColor:0xffc04a,outline:.003}};
 const lk=new URLSearchParams(location.search).get('look');const LKEY=LOOKS[lk]?lk:'plush';document.getElementById('app').dataset.look=LKEY;
-const L=await createLion(cv,bin,{beams:1.1,padTop:200,view:{y:1.45,z:4.64,look:1.05},look:LOOKS[LKEY]});window.EMOTE_FOR=EMOTE_FOR;window.EMOTE_TITLE=EMOTE_TITLE;cv.hidden=false;requestAnimationFrame(()=>{ST.dataset.lion='three'});document.getElementById('lionSvg').style.display='none';clearTimeout(stuck);window.L3=L;['8','18','28','88','188','other'].forEach(k=>L.preload&&L.preload('env-'+k+'.webp'))}
+const L=await createLion(cv,bin,{beams:1.1,padTop:200,view:{y:1.45,z:4.64,look:1.05},look:LOOKS[LKEY]});window.EMOTE_FOR=EMOTE_FOR;window.EMOTE_TITLE=EMOTE_TITLE;cv.hidden=false;requestAnimationFrame(()=>{ST.dataset.lion='three'});document.getElementById('lionSvg').style.display='none';clearTimeout(stuck);window.L3=L;['8','18','28','88','188','gold','other'].forEach(k=>L.preload&&L.preload('env-'+k+'.webp'))}
 catch(e){console.warn('3D lion unavailable, using the drawn lion',e);clearTimeout(stuck);cv.hidden=true;ST.dataset.lion='svg'}
 </script>
 </body>

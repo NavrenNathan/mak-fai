@@ -161,13 +161,37 @@ export async function confirm(req) {
   });
 }
 
-// GET /api/gifts  ->  {app, total, count, recent:[{id,n,a,tier,t}]}
-let cache = { at: 0, data: null };
+// "Today" is the Pacific calendar day: the total, the lai si count and the
+// board all start again from zero at 12:00 a.m. Pacific (PST or PDT).
+const TZ = 'America/Los_Angeles';
+const tzParts = (ms) => Object.fromEntries(
+  new Intl.DateTimeFormat('en-US', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date(ms)).map((p) => [p.type, p.value]));
+export function pacificDay(ms = Date.now()) {
+  const p = tzParts(ms);
+  return `${p.year}-${p.month}-${p.day}`;
+}
+// Unix seconds of the most recent Pacific midnight. Midnight is UTC-8 in
+// winter and UTC-7 in summer; try both and keep the one that lands on 00:00.
+export function pacificMidnight(ms = Date.now()) {
+  const p = tzParts(ms);
+  for (const off of [8, 7]) {
+    const t = Date.UTC(+p.year, +p.month - 1, +p.day, off);
+    const q = tzParts(t);
+    if (q.hour === '00' && q.minute === '00' && `${q.year}-${q.month}-${q.day}` === `${p.year}-${p.month}-${p.day}`) return t / 1000;
+  }
+  return Math.floor(ms / 1000) - (+p.hour * 3600 + +p.minute * 60); // unreachable fallback
+}
+
+// GET /api/gifts  ->  {app, day, total, count, recent:[{id,n,a,tier,t}]}
+// Only gifts made since the last Pacific midnight are counted.
+let cache = { at: 0, day: '', data: null };
 export async function gifts() {
-  if (cache.data && Date.now() - cache.at < 3000) return json(cache.data, 200, cdn());
+  const day = pacificDay();
+  if (cache.data && cache.day === day && Date.now() - cache.at < 3000) return json(cache.data, 200, cdn());
   const ev = env('EVENT_ID');
-  const start = env('EVENT_START'); // optional ISO date: only count gifts after this
-  const since = start ? Math.floor(new Date(start).getTime() / 1000) : 0;
+  const start = env('EVENT_START'); // optional ISO date: never count gifts before this
+  const since = Math.max(start ? Math.floor(new Date(start).getTime() / 1000) : 0, pacificMidnight());
   const all = [];
   let after = '';
   for (let page = 0; page < 40; page++) {
@@ -186,11 +210,12 @@ export async function gifts() {
   all.sort((x, y) => y.t - x.t);
   const data = {
     app: APP,
+    day,
     total: all.reduce((n, g) => n + g.a, 0),
     count: all.length,
     recent: all.slice(0, 20),
   };
-  cache = { at: Date.now(), data };
+  cache = { at: Date.now(), day, data };
   return json(data, 200, cdn());
 }
 const cdn = () => ({ 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-cdn-cache-control': 'public, s-maxage=3, stale-while-revalidate=10' });
