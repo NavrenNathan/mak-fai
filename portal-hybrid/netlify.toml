@@ -34,3 +34,47 @@
   for = "/style.css"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# ---------------------------------------------------------------------------
+# Feed the Lion (/FeedTheLion/) + its API (/api/feed-the-lion/*)
+# ---------------------------------------------------------------------------
+# The game is a self-contained page under FeedTheLion/. Its five endpoints are
+# Netlify Functions in netlify/functions/, each routed by its own
+# `export const config = { path }` -- so there is no redirect wiring them up,
+# and nothing here may shadow /api/feed-the-lion/*. There are no other
+# redirects in this file, so nothing catches those paths today; if a catch-all
+# is ever added, it must go BELOW these rules.
+
+[functions]
+  node_bundler = "esbuild"
+
+# NOTE on the trailing slash: Netlify normalises it when MATCHING redirects,
+# so a rule for "/FeedTheLion" also matches "/FeedTheLion/" -- adding a
+# forced redirect to append the slash produces an infinite loop (tested).
+# Always link the game as /FeedTheLion/ WITH the slash; its assets are
+# relative, so the bare path only works if Netlify's own directory-index
+# redirect adds the slash. `netlify dev` does not do that, so confirm the
+# bare /FeedTheLion once on the first deploy.
+# The kit (and its README) document the game as /feed-the-lion/. The folder is
+# /FeedTheLion/ here, and Netlify paths are case-sensitive, so keep the old
+# spelling working rather than serving a 404 to anyone who follows the docs.
+[[redirects]]
+  from = "/feed-the-lion/*"
+  to = "/FeedTheLion/:splat"
+  status = 301
+
+# The site-wide CSP above is default-src 'self' and would block Stripe
+# outright, and Permissions-Policy payment=() would kill the Apple Pay /
+# Google Pay sheet. Both are relaxed HERE ONLY -- this block is scoped to
+# /FeedTheLion/*, so every other page keeps the strict policy untouched.
+# 'unsafe-inline' is required because the game ships as one file with its
+# logic inline (it is a vendor drop -- do not reformat it to add hashes).
+# blob: in connect-src and worker-src is NOT optional: three.js decodes the
+# lion's GLTF textures into blob: URLs and fetches them back, so without it
+# the model renders untextured and the console fills with
+# "GLTFLoader: Couldn't load texture blob:...". Found by loading the page.
+[[headers]]
+  for = "/FeedTheLion/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' blob: https://api.stripe.com; worker-src 'self' blob:; frame-src https://js.stripe.com https://hooks.stripe.com https://m.stripe.network https://pay.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+    Permissions-Policy = 'accelerometer=(), autoplay=(), browsing-topics=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), geolocation=(), gyroscope=(), hid=(), idle-detection=(), magnetometer=(), microphone=(), midi=(), payment=(self "https://js.stripe.com"), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), xr-spatial-tracking=()'

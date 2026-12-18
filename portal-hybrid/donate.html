@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="assets/branding/apple-touch-icon.png">
 <!-- Bump ?v= whenever style.css changes, so browsers can't serve a stale
      copy (same cache-buster convention used on the other Navren sites). -->
-<link rel="stylesheet" href="style.css?v=250">
+<link rel="stylesheet" href="style.css?v=251">
 <noscript><style>.reveal{opacity:1;transform:none}.hero [data-stagger]{opacity:1;transform:none;animation:none}</style></noscript>
 </head>
 <body>
@@ -212,6 +212,37 @@
                it can look the association up in the IRS Tax Exempt
                Organization Search. Add it here if that ever changes. -->
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEED THE LION ============ -->
+  <!-- The fundraiser game, served as a standalone page from /FeedTheLion/.
+       Root-relative with the trailing slash on purpose: the game loads its
+       lion, envelopes and backdrop relative to that address, and Netlify
+       paths are case-sensitive, so the capitals matter. The dark band and
+       gold hairline follow .sec-ways / .sec-dask above. -->
+  <section class="sec-feed" aria-labelledby="feed-h">
+    <span class="awards-glow" aria-hidden="true"></span>
+    <div class="wrap feed">
+      <div class="feed-copy">
+        <p class="eyebrow reveal">A different way to give</p>
+        <h2 id="feed-h" class="disp reveal d1">Feed the Lion</h2>
+        <span class="disp-rule reveal d1" aria-hidden="true"></span>
+        <p class="lede reveal d2">Pick a lai si, drop it in the lion&rsquo;s mouth,
+          and watch him eat it. Apple&nbsp;Pay, Google&nbsp;Pay, or card &mdash;
+          handled by Stripe, and it reaches the same place every other gift
+          on this page does.</p>
+      </div>
+      <div class="feed-act reveal d2">
+        <!-- Decorative: the three lai si the game opens with. -->
+        <span class="feed-envs" aria-hidden="true">
+          <img src="FeedTheLion/env-28.webp" alt="" width="240" height="460" loading="lazy">
+          <img src="FeedTheLion/env-18.webp" alt="" width="240" height="460" loading="lazy">
+          <img src="FeedTheLion/env-188.webp" alt="" width="240" height="460" loading="lazy">
+        </span>
+        <a class="btn btn-paper" href="/FeedTheLion/">Feed the lion
+          <span class="arr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="a1"><path d="M5 12h14M13 6l6 6-6 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="a2"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
       </div>
     </div>
   </section>

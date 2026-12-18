@@ -1284,6 +1284,32 @@ section{padding:var(--sec) 0;scroll-margin-top:104px}
   border-bottom:1px solid rgba(242,180,65,.34);
   transition:border-color .25s var(--ease)}
 .dask-links a:hover{border-color:var(--gold)}
+/* --- feed the lion (donate -> /FeedTheLion/) -----------------------------
+   Dark band sitting between the paper give form and Sponsorship Members,
+   with the same gold hairline as .sec-ways and .sec-dask so the slabs stay
+   separate. Copy on the left, lai si + button on the right, same flex
+   arrangement as .dask. The envelopes are 240x460 source art scaled down by
+   width with height:auto; they are hidden on phones, where the row would
+   otherwise push past the viewport (horizontal overflow has bitten this
+   stylesheet twice). No motion of its own -- .reveal already carries the
+   prefers-reduced-motion path. */
+.sec-feed{border-top:1px solid rgba(242,180,65,.16);
+  padding-top:calc(var(--sec) * .5);padding-bottom:calc(var(--sec) * .5)}
+.feed{display:flex;justify-content:space-between;align-items:flex-end;
+  gap:clamp(24px,4vw,60px);flex-wrap:wrap}
+.feed-copy{max-width:58ch}
+.feed-copy .lede{margin-bottom:0}
+.feed-act{display:flex;flex-direction:column;align-items:flex-start;
+  gap:clamp(16px,1.8vw,22px)}
+.feed-envs{display:flex;align-items:flex-end;padding-left:12px}
+.feed-envs img{width:clamp(50px,5.2vw,68px);height:auto;
+  filter:drop-shadow(0 12px 26px rgba(0,0,0,.55))}
+.feed-envs img:nth-child(1){transform:rotate(-13deg)}
+.feed-envs img:nth-child(2){margin-left:-11px;transform:translateY(-7px)}
+.feed-envs img:nth-child(3){margin-left:-11px;transform:rotate(13deg)}
+@media (max-width:860px){.feed{align-items:flex-start}}
+@media (max-width:560px){.feed-envs{display:none}}
+
 /* ---------- PRIVACY POLICY ----------------------------------------------
    Reuses the donate page's .dhero, then one paper band of reading copy.
    Children carry the measure, not .policy itself -- it also carries .wrap,
