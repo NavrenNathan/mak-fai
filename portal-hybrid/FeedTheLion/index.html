@@ -73,6 +73,8 @@ header .logo{width:58px;height:49px;object-fit:contain}
 #stage{flex:1;position:relative;min-height:200px}
 #lionSvg{position:absolute;left:50%;top:4px;bottom:0;height:calc(100% - 4px);width:auto;transform:translateX(-50%);overflow:visible}
 #lionSvg g{transform-box:view-box}
+html.lionhover,html.lionhover body{cursor:pointer}
+#lionSvg{cursor:pointer}
 #lion3d{position:absolute;left:0;top:-200px;width:100%;height:calc(100% + 410px);pointer-events:none;z-index:-1}
 #app{isolation:isolate}
 /* ---------- desktop: the temple fills the room, scan-to-give on the left, the live board on the right ---------- */
@@ -558,6 +560,31 @@ card.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);else if(e.ke
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('left').onclick=()=>step(-1);$('right').onclick=()=>step(1);
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
 
+/* ---------- tap the lion: a small hello ----------
+   A tap or click on the lion itself (a raycast against the 3D model, so
+   empty space around it doesn't count) gets a little reaction: it turns
+   toward the tap and nods, shakes its head or hops. The big moves (spin,
+   leap, finale) stay reserved for real gifts. Ignored mid-feed, mid-drag
+   and while a sheet is open; one reaction at a time. */
+let petting=false,petN=0;
+const PETS=['nod','shake','hop','nod','shake'];
+const petOK=()=>!petting&&!busy&&!aiming&&!dragging&&!heldEl&&$('giftSheet').hidden&&$('thanks').hidden;
+const onLion=(x,y)=>window.L3?!!(L3.hit&&L3.hit(x,y)):false;
+const NOTLION='button,a,input,select,textarea,label,.env,#card,#giftSheet,#thanks,.pick,header,footer,aside,[role=dialog]';
+document.addEventListener('click',async e=>{
+ if(e.target.closest&&e.target.closest(NOTLION))return;
+ const svgHit=!window.L3&&e.target.closest&&e.target.closest('#lionSvg');
+ if(!(svgHit||onLion(e.clientX,e.clientY))||!petOK())return;
+ petting=true;clearTimeout(nomT);
+ try{
+  if(window.L3){const m=mouthPt();L3.lookToward((e.clientX-m.x)/260,(e.clientY-m.y)/700);
+   await L3.play(PETS[petN++%PETS.length]);L3.lookToward(0,0)}
+  else{await Promise.all([ears(1,12),blink(),an(H(),seq('rotate(0)','rotate(-5deg)','rotate(5deg)','rotate(0)'),700)])}
+ }catch(err){}
+ petting=false;if(chosen)nomSoon(900)});
+if(matchMedia('(hover:hover)').matches){let hq=0;document.addEventListener('mousemove',e=>{if(hq)return;hq=requestAnimationFrame(()=>{hq=0;
+ const over=!(e.target.closest&&e.target.closest(NOTLION))&&onLion(e.clientX,e.clientY);document.documentElement.classList.toggle('lionhover',over)})})}
+
 /* ---------- feeding ---------- */
 let pendingRect=null;let stripeJs=null,els=null,ece=null;
 function throwIt(){if(busy)return;pendingRect=card.getBoundingClientRect();
@@ -574,7 +601,7 @@ function placeArrows(){const ar=$('arrows');const b=chosen&&document.querySelect
  ar.style.transform=`translate(${x-20}px,${y-96}px) rotate(${ang}rad)`}
 addEventListener('resize',()=>placeArrows());setInterval(()=>{if(chosen)placeArrows()},500);
 let nomT=null;function nomSoon(d){clearTimeout(nomT);nomT=setTimeout(nomLoop,d)}
-function nomLoop(){if(chosen&&!busy&&!dragging&&!heldEl&&$('giftSheet').hidden&&$('thanks').hidden&&window.L3){
+function nomLoop(){if(chosen&&!petting&&!busy&&!dragging&&!heldEl&&$('giftSheet').hidden&&$('thanks').hidden&&window.L3){
  const b=document.querySelector(`.env[data-i="${idx}"] img`);if(b){const r=b.getBoundingClientRect(),m=mouthPt();L3.lookToward((r.left+r.width/2-m.x)/400,.25)}
  L3.play('nibble')}nomSoon(1150)}
 const inMouth=(x,y)=>{const m=mouthPt();return Math.hypot(x-m.x,y-m.y)<78};
