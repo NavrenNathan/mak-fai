@@ -285,6 +285,7 @@ footer span{font-size:min(9.7px,calc((100vw - 30px) / 37.5));color:var(--muted);
 .pay.google{background:#f2f2f7;color:#3c4043}
 .pay.card{background:#f2f2f7;color:#1c1c1e}
 .fine{font-size:12px;color:#6e6e73;margin:0;text-align:center;display:flex;gap:6px;justify-content:center;align-items:center}
+.fine.privacy{display:block;margin-top:-6px}.fine.privacy a{color:#1c1c1e;text-decoration:underline;text-underline-offset:2px}
 .demo{font-size:12px;color:#8a1c24;background:#fbecea;border-radius:8px;padding:6px 8px;margin:0;text-align:center}
 .busy{opacity:.6;pointer-events:none}
 .row{display:flex;gap:10px;margin-top:16px}
@@ -306,6 +307,7 @@ footer span{font-size:min(9.7px,calc((100vw - 30px) / 37.5));color:var(--muted);
 <a class="pay apple" id="payApple" target="_blank" rel="noopener" href="#"><svg width="16" height="19" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M13.3 10.1c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.9-3-.8C3.8 4.9 2.4 5.8 1.6 7.2c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6-.1 0-2.5-.9-2.5-3.7zM11.1 3.3c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3z"/></svg><span>Pay</span></a>
 <div class="pays"><a class="pay google" id="payGoogle" target="_blank" rel="noopener" href="#"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6.1C12.3 13.6 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.6c-.5-1.4-.7-3-.7-4.6s.3-3.2.7-4.6l-7.8-6.1C1 16.6 0 20.2 0 24s1 7.4 2.6 10.7l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.4 0-11.7-4.1-13.6-9.9l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Pay</span></a><a class="pay card" id="payCard" target="_blank" rel="noopener" href="#"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="1" width="22" height="16" rx="2"/><path d="M1 6h22M5 12h5"/></svg><span>Card</span></a></div>
 <p class="fine"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Secure checkout by Stripe</p>
+<p class="fine privacy">By donating, you agree to our&nbsp;<a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
 <p class="demo" id="demoNote" hidden>Demo mode: no Stripe link added yet, so no payment is taken.</p>
 </form></div>
 <div class="sheet" id="hostSheet" hidden><form id="hostForm">
